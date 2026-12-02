@@ -44,6 +44,26 @@ def overlap_rows():
         return rows
 
 
+@router.get("/核读廊/回执")
+def list_receipts(session_id: int | None = None):
+    """回执底账：末步/关闸回执逐笔列出。
+
+    每条回执都带自己的 session_id——这是落点指认的凭据：
+    回执会话号 → join_sessions.device_id → 在线灯/凭证/裁决必须指向同一台。
+    """
+    with db() as conn:
+        if session_id is None:
+            rows = conn.execute(
+                "SELECT * FROM overlap_receipts ORDER BY id DESC LIMIT 200"
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM overlap_receipts WHERE session_id=? ORDER BY id",
+                (session_id,),
+            ).fetchall()
+        return [row_dict(r) for r in rows]
+
+
 @router.get("/核读廊/对拍")
 def cross_check():
     """入网态对拍：同一次刷新里联核待入网册、在线灯、凭证匣、会话、裁决。

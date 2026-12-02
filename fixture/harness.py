@@ -26,7 +26,8 @@ class Fail(AssertionError):
 
 
 def req(method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
-    url = BASE + urllib.parse.quote(path)
+    # safe 放行查询串分隔符，使 "/路径?k=v" 的 query 不被编码进 path
+    url = BASE + urllib.parse.quote(path, safe="/?=&")
     data = json.dumps(body).encode() if body is not None else None
     r = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
     try:
@@ -155,6 +156,15 @@ class Rig:
         st, rows = req("GET", "/核读廊/交错行")
         assert st == 200
         return [r for r in rows if r["session_id"] == sid]
+
+    def receipts_raw(self, sid: int | None = None) -> list[dict]:
+        """回执底账逐笔（含每条回执自己的 session_id 原字段）。"""
+        path = "/核读廊/回执"
+        if sid is not None:
+            path += f"?session_id={sid}"
+        st, rows = req("GET", path)
+        assert st == 200, rows
+        return rows
 
     def duipai(self) -> dict:
         st, r = req("GET", "/核读廊/对拍")

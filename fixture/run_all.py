@@ -13,7 +13,14 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURE = os.path.join(ROOT, "fixture")
-SCRIPTS = ["s1_两序与半截.py", "s2_同时落.py", "s3_对拍与脏态.py", "s4_凭证命运与旁证.py"]
+SCRIPTS = [
+    "s1_两序与半截.py",
+    "s2_同时落.py",
+    "s3_对拍与脏态.py",
+    "s4_凭证命运与旁证.py",
+    "s5_甲乙落点.py",
+    "s6_重启指认.py",
+]
 HEALTH = "/%E5%81%A5%E5%BA%B7"  # base 已含 /api
 
 

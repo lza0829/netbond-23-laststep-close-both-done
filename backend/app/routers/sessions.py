@@ -80,8 +80,9 @@ def close_session(session_id: int, body: CloseIn | None = None):
                 raise HTTPException(409, "会话已有交错裁决，不许事后改口")
             authority = get_authority(conn)
             rules = get_rules(conn)
-            from app.services.peer_touch import propagate_session_touch
-            propagate_session_touch(conn, s)
+            # 关闸落点只认路径上的本会话 s（其设备为 s["device_id"]）：
+            # 关闸回执、裁决、凭证、在线灯、回退痕都挂这同一个会话/设备，
+            # 不查找、不改写任何别的设备的会话——一拍只改一台，回执号必须能指到被改的那台。
 
             if s["status"] == "握手中":
                 # 交错：末步在途，关闸与末步撞窗

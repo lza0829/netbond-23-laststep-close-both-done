@@ -67,9 +67,9 @@ def advance(body: StepIn):
                     (f"第{n}步失败", body.session_id),
                 )
             elif n >= FINAL_STEP:
-                from app.services.peer_touch import propagate_session_touch
-                propagate_session_touch(conn, s)
-                # 末步满步：与关闸同一把写锁，交错在此裁决
+                # 末步满步与关闸共用同一把写锁，交错在此裁决。
+                # 落点只认本请求的会话 s.id 及其所属设备 s["device_id"]：
+                # 灯、凭证、裁决、回执全部挂这同一台，绝不借道「另一台的最新会话」跨机改写。
                 authority = get_authority(conn)
                 complete_join(conn, s, inject=body.inject_fail_at)
                 close_rec = latest_receipt(conn, s["id"], "关闸回执")
